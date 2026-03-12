@@ -18,7 +18,7 @@ This indicates the number (starting at 0) of the current page of flight data. Si
 This is the only constructor available for the class. It creates a TableWidget object with the specified variables:
 1. _int xPos_: the x co-ordinate of the upper right corner of the table widget, specified as an _int_.
 2. _int yPos_: the y co-ordinate of the upper right corner of the table widget, specified as an _int_.
-3. _String flight Data_: the path to the .csv file that stores the data, specified as a _String_.
+3. _String flightData_: the path to the .csv file that stores the data, specified as a _String_.
 
 This constructor also sets the font used by the table and its total, width, but these are not editable by the programmer.
 
