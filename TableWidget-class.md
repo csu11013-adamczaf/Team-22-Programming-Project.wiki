@@ -11,6 +11,10 @@ This indicates the y co-ordinate of the upper right corner of the table widget.
 * ### _int pageNumber_
 This indicates the number (starting at 0) of the current page of flight data. Since only a certain amount of flights are displayed per page, this variable controls which flights are enabled. This variable must be controlled by other classes since the TableWidget class doesn't modify this variable, only reads it.
 
+* ### _Table flightData_
+This holds the data from the provided .csv file as a Table. Table is an in-built processing class which allows for .csv data to be read in and placed into a 2D-array-like structure. Processing also provides inbuilt methods for getting/setting data in the table. To access table data, use _objectName.flightData.<var/method>_
+Processing table Reference: <https://processing.org/reference/Table.html>
+
 ## Publicly accessible methods:
 
 * ### _TableWidget(int xPos, yPos, String flightData)_
