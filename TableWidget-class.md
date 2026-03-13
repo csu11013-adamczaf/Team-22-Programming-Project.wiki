@@ -29,7 +29,7 @@ This holds the value of the height of the TableWidget table. An accessor method 
 
 * ### _TableWidget(String flightData)_
 
-This is the only constructor available for the class. It creates a TableWidget object with the specified variables. This constructor also sets the table/header fonts used by the table, but these are not editable by any outside class.  
+This is the only constructor available for the class. It creates a TableWidget object with the specified variables. For the "Cancelled" and "Diverted" columns, their values are amended from '1' and '0' to "YES" and "NO". This constructor also sets the table/header fonts used by the table, but these are not editable by any outside class.  
 Params:  
 
 1. _String flightData_: the path to the .csv file that stores the data, specified as a _String_.
