@@ -1,92 +1,168 @@
-The TableWidget class provides a way to output the flight data graphically to the screen.
+The TableWidget class provides a reusable component for displaying flight data in a paginated, formatted table, including header drawing, conditional row colouring, and optional previous/next-page buttons.
 
 ## Instance Variables:
 
+* ### _public float xPos_
+This indicates the x co-ordinate of the upper-left corner of the table widget.
 
-* ### _public int currentPage_
-This indicates the number (starting at 0) of the current page of flight data. Since only a certain amount of flights are displayed per page, this variable controls which flights are enabled. This variable must be controlled by other classes since the TableWidget class doesn't modify this variable, only reads it.
+* ### _private int currentPage_
+This stores the zero-based index of the page currently being displayed. It is updated by navigation methods such as _nextPage()_ and _previousPage()_ and controls which rows are printed.
 
-* ### _public int xPos_
-This indicates the x co-ordinate of the upper right corner of the table widget.
-
-* ### _private int yPos_
-**_This variable should NOT be edited manually._** This indicates the _y_ co-ordinate of the upper right corner of the table widget. This variable is updated dynamically by the printWidget() method. This ensures that the table stays fully on the page regardless of the numbers of flights printed. If the table's y-position is to be changed, modify the _TABLE_Y_OFFSET_ constant found in the TableWidget class which changes the distance of the table from the bottom of the screen.
+* ### _private float yPos_
+This indicates the y co-ordinate of the upper-left corner of the table widget. When _overrideY_ is false in _printWidget()_, this value is calculated automatically so that the table sits neatly above the bottom of the window.
 
 * ### _private int maxPageNumber_
-**_This variable should NOT be edited manually._** This indicates the number of the last page of flight data. An accessor method is provided for retrieving the value outside of the class.
+This stores the index of the last available page of flight data. It is calculated in _printWidget()_ based on the number of rows in _flightData_ and the number of flights to display per page.
 
 * ### _private Table flightData_
-This holds the data from the provided .csv file as a Table. Table is an in-built processing class which allows for .csv data to be read in and placed into a 2D-array-like structure. Processing also provides inbuilt methods for getting/setting data in the table. To access table data, use _objectName.flightData.<var/method>_  
-[Processing Table Reference](https://processing.org/reference/Table.html)
+This holds the underlying flight data as a Processing _Table_. The class reads from this table whenever it needs to draw headers or cell values, and it can be updated using _setData()_ if the table contents change.
 
 * ### _private float tableWidth_
-This holds the value of the width of the TableWidget table. An accessor method is provided for retrieving the value outside of the class.
+This stores the width of the table widget in pixels. It is recomputed in _updateTableWidth()_ based on the configured column widths and the set of columns currently being printed.
 
 * ### _private float tableHeight_
-This holds the value of the height of the TableWidget table. An accessor method is provided for retrieving the value outside of the class.
+This stores the height of the table widget in pixels.
+
+* ### _private ArrayList<Integer> columnsToPrint_
+This stores the indices of the columns that should currently be displayed. By changing this list via _setColumnsToPrint()_, other parts of the program can show a subset of table columns without modifying the original data.
+
+* ### _private int[] columnWidths_
+This array stores the display width allocated to each column. It is used by _getColumnOffset()_ and _updateTableWidth()_ to position cell text and calculate the overall table width.
 
 ## Class methods:
 
 * ### _TableWidget(String flightData)_
 
-This is the only constructor available for the class. It creates a TableWidget object with the specified variables. For the "Cancelled" and "Diverted" columns, their values are amended from '1' and '0' to "YES" and "NO". This constructor also sets the table/header fonts used by the table, but these are not editable by any outside class.  
+This constructor creates a new TableWidget by loading flight data from a CSV file. It cleans the data by replacing empty cells with "NO DATA" and converting boolean-like fields in columns 15 and 16 from 0/1 to "NO"/"YES", then initialises the list of printable columns and computes the initial table width.
 Params:  
 
-1. _String flightData_: the path to the .csv file that stores the data, specified as a _String_.
-  
+1. _String flightData_: the path to the CSV file containing the flight data, specified as a _String_.
 
+* ### _TableWidget(Table table, float xPos)_
 
-* ### _public void printWidget(int numberOfFlightsToDisplay)_
-
-This outputs a TableWidget with formatted data out to the screen. This method calls to other private methods _printHeader()_ and _printFlights()_ to print the various parts of the widget to the screen.  
+This constructor creates a table widget from an already loaded and cleaned _Table_ object, typically the result of a query. It stores the provided x-position, initialises the set of printable columns and computes the table width without repeating the cleaning steps.
 Params:  
 
-1. _int numberOfFlightsToDisplay_: the number of flights to be displayed by the table widget at a time, specified as an _int_.
-  
-
-
-* ### _public void printWidget(int numberOfFlightsToDisplay, Button prevButton, Button, nextButton)_
-
-This works similarly to _printWidget()_ but allows for previous/next page buttons to be specified too. The _x-y_ co-ordinates of the specified buttons move with the TableWidget, so if the table is moved, the buttons move too and remain in the same place relative to the table.
-Params:  
-
-1. _int numberOfFlightsToDisplay_: the number of flights to be displayed by the table widget at a time, specified as an _int_.
-2. _Button prevButton_: the Button object that acts as the "Previous Page" selector, specified as a _Button_.
-3. _Button nextButton_: the Button object that acts as the "Next Page" selector, specified as a _Button_.
+1. _Table table_: the preloaded table of flight records, specified as a _Table_.
+2. _float xPos_: the x co-ordinate where the table widget should be drawn, specified as a _float_.
 
 * ### _public int getMaxPage()_
-Returns \<object\>.maxPage
+
+Returns \<object\>.maxPageNumber.
+
+* ### _public float getXPos()_
+
+Returns \<object\>.xPos.
+
+* ### _public float getYPos()_
+
+Returns \<object\>.yPos.
+
+* ### _public int getCurrentPage()_
+
+Returns \<object\>.currentPage.
 
 * ### _public float getTableWidth()_
-Returns \<object\>.tableWidth
 
-* ### _public float gettableHeight()_
-Returns \<object\>.tableHeight
+Returns \<object\>.tableWidth.
+
+* ### _public float getTableHeight()_
+
+Returns \<object\>.tableHeight.
+
+* ### _public Table getData()_
+
+Returns the underlying _Table_ instance so that other classes, such as _Graphs_, can read column data without exposing the _flightData_ variable directly.
+
+* ### _public void nextPage()_
+
+This advances the table to the next page of flight results. If the current page is already the last one, it wraps around to page 0 so that navigation cycles through all pages.
+
+* ### _public void previousPage()_
+
+This moves the table to the previous page of flight results. If the current page is already the first one, it wraps around to the last page so that navigation remains continuous.
+
+* ### _public void setCurrentPage(int newPage)_
+
+This sets the current page index directly, provided the new page index lies between 0 and _maxPageNumber_ inclusive. Calls with out-of-range values are ignored.
+Params:  
+
+1. _int newPage_: the zero-based page index to display, specified as an _int_.
+
+* ### _public void setXPos(float xPos)_
+
+This sets the x co-ordinate at which the table widget will be drawn. It can be used by other classes to reposition the table horizontally.
+Params:  
+
+1. _float xPos_: the new x co-ordinate for the table, specified as a _float_.
+
+* ### _public void setYPos(float yPos)_
+
+This sets the y co-ordinate of the table widget. It is only honoured when _overrideY_ is true in _printWidget()_; otherwise the table manages its own vertical position automatically.
+Params:  
+
+1. _float yPos_: the new y co-ordinate for the table, specified as a _float_.
+
+* ### _public void updateTableWidth()_
+
+This recalculates the table width based on the last column in _columnsToPrint_ and its offset. It is called whenever the set of visible columns changes so that the background rectangle and row divider lines remain correctly sized.
+
+* ### _public void setData(Table newData)_
+
+This replaces the internal _flightData_ table with a new one and resets the current page to 0. It is typically used when a new filtered table is produced by a query.
+Params:  
+
+1. _Table newData_: the new dataset to display in the widget, specified as a _Table_.
+
+* ### _public void setColumnsToPrint(int[] columns)_
+
+This replaces the list of columns that should be printed with the supplied indices. It converts the incoming array into an _ArrayList<Integer>_ for easier membership tests during drawing.
+Params:  
+
+1. _int[] columns_: the indices of the columns that should be visible, specified as an _int[]_.
+
+* ### _public void displayPageNumber(color fillColor, color textColor)_
+
+This draws a small "Page X of Y" box above the top-right corner of the table. It computes the box width from the label text, draws a rounded rectangle background and then centres the text within it using the table font.
+Params:  
+
+1. _color fillColor_: the background colour of the page number box, specified as a _color_.
+2. _color textColor_: the colour of the page number text, specified as a _color_.
+
+* ### _public void printWidget(int numberOfFlightsToDisplay, boolean overrideY)_
+
+This prints the table header and the current page of flight rows to the screen. It calculates the maximum page index and table height, optionally updates _yPos_, draws the table background card and then calls _printHeader()_ and _printFlights()_ to render the header row and data rows.
+Params:  
+
+1. _int numberOfFlightsToDisplay_: the number of flight rows to show per page, specified as an _int_.
+2. _boolean overrideY_: whether the caller has manually set _yPos_ and wants to prevent the method from recomputing it, specified as a _boolean_.
+
+* ### _public void printWidget(int numberOfFlightsToDisplay, Button prevButton, Button nextButton, boolean overrideY)_
+
+This works similarly to the simpler _printWidget()_ overload but also positions the previous and next page buttons so that they sit just above the table and move with it. It calls the other _printWidget()_ first, then updates the button positions using the table's current _xPos_ and _yPos_.
+Params:  
+
+1. _int numberOfFlightsToDisplay_: the number of flight rows to show per page, specified as an _int_.
+2. _Button prevButton_: the button instance used to trigger the previous-page action, specified as a _Button_.
+3. _Button nextButton_: the button instance used to trigger the next-page action, specified as a _Button_.
+4. _boolean overrideY_: whether to use the existing _yPos_ rather than recalculating it, specified as a _boolean_.
 
 ## Methods used internally by the class:
 
-
 * ### _private void printHeader()_
 
-Prints only the first row of the table (The Header) to the screen and takes in no parameters.  
+Prints the header row of the table. It uses the header font and, for each column that is currently in _columnsToPrint_, draws the column title from row 0 of _flightData_ at the appropriate horizontal offset and header padding.
 
 * ### _private void printFlights(int numberOfResults)_
 
-Prints the specified number of rows of flights to the screen. It iterates through each row and column to print all applicable results. It also conditionally formats the table - If the flight is cancelled, the row is shown in red and if the flight is diverted, the row is shown in yellow. Note that flight cancellations take precedence over diversions. This also prints row dividers in between each row.  
-Params: 
+Prints the flight data rows for the current page. It computes the starting row index from _currentPage_, applies conditional colouring and fonts for cancelled and diverted flights, draws the text for each visible column, and draws a subtle divider line under each row.
+Params:  
 
-1. _int numberOfResults_: the number of flights to be displayed by the table widget at a time, specified as an _int_.
-
-* ### _private int getColumnWidth(int column)_
-
-Returns the width of a column specified between columns 0 and 17 (otherwise a default value is returned).  
-Params: 
-
-1. _int column_: the index of the column whose width to return, specified as an _int_.
+1. _int numberOfResults_: the number of rows to draw for the current page, specified as an _int_.
 
 * ### _private int getColumnOffset(int column)_
 
-Returns the summation of all columns preceding the column passed in. This is used to calculate relative offsets for printing columns to the table. e.g. if the index of the column passed in was 3, the method would return (col0_width+col1_width+col2_width).  
-Params: 
+Returns the sum of the widths of all printable columns preceding the specified column. This value is used as the x-offset when drawing both header and data text so that each column aligns horizontally.
+Params:  
 
-1. _int column_: the index of the column whose offset to calculate, specified as an _int_.
+1. _int column_: the column index whose preceding-width sum should be calculated, specified as an _int_.
