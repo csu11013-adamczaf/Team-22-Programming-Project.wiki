@@ -35,6 +35,7 @@ This stores the checkbox that controls whether cancelled flights should be inclu
 * ### _private Graphs filteredGraphs_
 This stores the Graphs object used to visualise the currently filtered flight data. When the filtered table changes, this graph object is updated with the new table data.
 
+
 ## Class methods:
 
 
