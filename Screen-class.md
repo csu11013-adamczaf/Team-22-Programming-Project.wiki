@@ -35,6 +35,9 @@ This stores the checkbox that controls whether cancelled flights should be inclu
 * ### _private Graphs filteredGraphs_
 This stores the Graphs object used to visualise the currently filtered flight data. When the filtered table changes, this graph object is updated with the new table data.
 
+* ### _private Table lowerCaseCache_
+This stores a copy of the flights Table, but all entries are in lower case. This makes it so that toLowerCase() mustn't be called for each cell filter lookup.
+
 
 ## Class methods:
 
@@ -46,7 +49,7 @@ This base implementation does nothing. It exists so that subclasses can override
 
 * ### _QueryScreen()_
 
-This is the constructor for the QueryScreen class. It creates the dropdown, initial table widget, checkboxes and graph object needed for the query screen, and it also applies an initial horizontal position to the table.
+This is the constructor for the QueryScreen class. It creates the dropdown, initial table widget, lower case table, checkboxes and graph object needed for the query screen, and it also applies an initial horizontal position to the table.
 
 * ### _public void draw()_  
 
